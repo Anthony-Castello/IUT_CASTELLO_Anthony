@@ -1,0 +1,243 @@
+﻿<Window x:Class="Robotinterface.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:Robotinterface"
+        xmlns:oscillo="clr-namespace:WpfOscilloscopeControl;assembly=WpfOscilloscopeControl"
+        xmlns:AsservDisplay="clr-namespace:WpfAsservissementDisplay_NS;assembly=WpfAsservissementDisplay"
+        mc:Ignorable="d"
+        Title="MainWindow" Height="900" Width="1500">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="2*"/>
+            <RowDefinition Height="30"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!--<StackPanel Orientation="Horizontal" Grid.Column ="0" Grid.Row="0">-->
+        <GroupBox Header="Visualisation Ghost / Localisation ArUco" Grid.Column="0">
+            <!--<TextBox x:Name="TextBoxEmission" TextWrapping="Wrap" AcceptsReturn="True" TextChanged="TextBoxEmission_TextChanged" KeyUp="TextBoxEmission_KeyUp"/>-->
+            <DockPanel>
+                <!-- Caméra JeVois-Pro et position du robot calculée par chaînage de quaternions -->
+                <StackPanel DockPanel.Dock="Bottom" Margin="5,0,5,5">
+                    <TextBlock x:Name="TextCameraAruco" Text="Caméra : en attente" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="TextChaineArC" Text="Ar/C : —" FontFamily="Consolas" FontSize="11" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="TextChaineCAr" Text="C/Ar : —" FontFamily="Consolas" FontSize="11" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="TextRobotAruco" Text="Robot (ArUco) : en attente" FontWeight="Bold" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="TextControleAruco" Text="" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="TextArucoRobot" Text="" TextWrapping="Wrap"/>
+                    <TextBlock x:Name="TextEcartOdometrie" Text="" TextWrapping="Wrap"/>
+                </StackPanel>
+                <local:RobotVisualizer x:Name="GhostVisualizer" Margin="5"/>
+            </DockPanel>
+        </GroupBox>
+        <GroupBox Header="Asservissement Display" Grid.Column="1">
+            <AsservDisplay:AsservissementRobot2RouesDisplayControl x:Name="asservSpeedDisplay"/>
+
+        </GroupBox>
+
+        <!--</StackPanel>-->
+
+        <GroupBox Grid.Column="2" Grid.Row="0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="5*"/>
+                </Grid.RowDefinitions>
+
+                <GroupBox Header="Récéption" Height="auto" Grid.Row="0">
+                    <TextBox x:Name="TextBoxReception" TextWrapping="Wrap" IsReadOnly="True" VerticalScrollBarVisibility="Auto" Height="auto"/>
+                </GroupBox>
+                <GroupBox Header="Map" Grid.Row="1">
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Polygon x:Name="GhostArrow"
+                                     Points="0, -30 15, 15 0, 5 -15, 15"
+                                     Fill="#007acc"
+                                     HorizontalAlignment="Left" VerticalAlignment="Top"
+                                     IsHitTestVisible="False"
+                                     RenderTransformOrigin="0.5,0.5" Margin="67,32,0,0" Grid.Row="1">
+                            <Polygon.RenderTransform>
+                                <RotateTransform x:Name="GhostRotation" Angle="90"/>
+                            </Polygon.RenderTransform>
+                        </Polygon>
+
+                        <StackPanel Orientation="Vertical" Grid.Column="0" Grid.Row="0">
+                            <Button x:Name="position01" Content="[0,1]" Width="auto" Margin="10" Click="position01_Click"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Vertical" Grid.Column="0" Grid.Row="2">
+                            <Button x:Name="position0_neg1" Content="[0,-1]" Width="50" Margin="10" Click="position0_neg1_Click"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Vertical" Grid.Column="1" Grid.Row="0">
+                            <Button x:Name="position11" Content="[1,1]" Width="50" Margin="10" Click="position11_Click"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Vertical" Grid.Column="1" Grid.Row="1">
+                            <Button x:Name="position10" Content="[1,0]" Width="50" Margin="10" Click="position10_Click"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Vertical" Grid.Column="1" Grid.Row="2">
+                            <Button x:Name="position1_neg1" Content="[1,-1]" Width="50" Margin="10" Click="position1_neg1_Click"/>
+                        </StackPanel>
+                        <StackPanel Orientation="Vertical" Grid.Column="2" Grid.Row="1">
+                            <GroupBox Header="Position x">
+                                <TextBox x:Name="Text_Positionx" Text = "0"/>
+                            </GroupBox>
+                            <GroupBox Header="Position y">
+                                <TextBox x:Name="Text_Positiony" Text = "0"/>
+                            </GroupBox>
+                            <GroupBox Header="Angle">
+                                <TextBox x:Name="Text_Angle" Text = "0"/>
+                            </GroupBox>
+                        </StackPanel>
+                        <StackPanel Orientation="Vertical" Grid.Column="2" Grid.Row="2">
+                            <Button x:Name="Send_position_x_y_text" Content="Envoie des positions" Width="auto" Margin="10" Click="Pos_x_y_text"/>
+                            <Button x:Name="Send_angle_text" Content="Envoie de l'angle" Width="auto" Margin="10" Click="Angle_text"/>
+                        </StackPanel>
+                    </Grid>
+                </GroupBox>
+
+
+            </Grid>
+        </GroupBox>
+
+        <StackPanel Orientation="Horizontal" Grid.Row="1" Grid.ColumnSpan="3" HorizontalAlignment="Center">
+            <Button x:Name="boutonEnvoyer" Content="Envoyer" Width="110" Margin="2" Click="boutonEnvoyer_Click"/>
+            <Button x:Name="boutonClear" Content="Clear" Width="110" Margin="2" Click="boutonClear_Click"/>
+            <Button x:Name="boutonTest" Content="Switch auto-pause" Width="110" Margin="2" HorizontalAlignment="Left" Click="boutonTest_Click"/>
+            <Button x:Name="SET_PIDX" Content="Envoie valeurs PIDX" Width="110" Margin="2" Click="SET_PIDX_Click"/>
+            <Button x:Name="SET_PIDTheta" Content="Envoie valeurs PIDTheta" Width="130" Margin="2" Click="SET_PIDTheta_Click"/>
+            <Button x:Name="RESET_GHOST_VALUE" Content="RESET POS GHOST" Width="130" Margin="2" Click="RESET_GHOST_VALUE_Click"/>
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Grid.Row="2" Grid.ColumnSpan="1">
+            <GroupBox Header="Leds">
+                <StackPanel>
+                    <CheckBox x:Name ="Led1" Content="Led1" IsChecked="False"/>
+                    <CheckBox x:Name ="Led2" Content="Led2" IsChecked="False"/>
+                    <CheckBox x:Name ="Led3" Content="Led3" IsChecked="False"/>
+                    <CheckBox x:Name ="Led4" Content="Led4" IsChecked="False"/>
+                    <CheckBox x:Name ="Led5" Content="Led5" IsChecked="False"/>
+                </StackPanel>
+            </GroupBox>
+            <GroupBox Header="Télémètres IR" >
+                <StackPanel>
+                    <TextBlock x:Name="ExG" Text="IR ExGauche : "/>
+                    <TextBlock x:Name="G" Text="IR Gauche : "/>
+                    <TextBlock x:Name="C" Text="IR Centre : "/>
+                    <TextBlock x:Name="D" Text="IR Droit : "/>
+                    <TextBlock x:Name="ExD" Text="IR ExDroit : "/>
+                </StackPanel>
+            </GroupBox>
+            <GroupBox Header="Moteurs" >
+                <StackPanel >
+                    <TextBlock x:Name="M_G" Text="Vitesse Gauche : " />
+                    <TextBlock x:Name="M_D" Text="Vitesse Droit : " />
+                </StackPanel>
+            </GroupBox>
+            <GroupBox Header="Position Robot" >
+                <StackPanel >
+                    <TextBlock x:Name="posX" Text="Position X : " />
+                    <TextBlock x:Name="posY" Text="Position Y : " />
+                    <TextBlock x:Name="angle" Text="Angle : " />
+                    <TextBlock x:Name="v_lin" Text="Vit linéaire : " />
+                    <TextBlock x:Name="v_ang" Text="Vit angulaire : " />
+                </StackPanel>
+            </GroupBox>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Grid.Row="2" Grid.Column="3" HorizontalAlignment="Left">
+            <GroupBox Header="Paramètrage Ghost" >
+                <StackPanel>
+                    <GroupBox Header="Acc ang">
+                        <TextBox x:Name="acc_ang_ghost_text" Text="1"/>
+                    </GroupBox>
+                    <GroupBox Header="Acc_lin">
+                        <TextBox x:Name="acc_lin_ghost_text" Text="1"/>
+                        </GroupBox>
+                    <GroupBox Header="Vit_ang_max_ghost">
+                        <TextBox x:Name="vit_ang_max_ghost_text" Text="1"/>
+                    </GroupBox>
+                    <GroupBox Header="Vit_lin_max_ghost">
+                        <TextBox x:Name="vit_lin_max_ghost_text" Text="1"/>
+                    </GroupBox>
+                </StackPanel>
+            </GroupBox>
+            <GroupBox Header="Valeurs Ghost" >
+                <StackPanel >
+                    <TextBlock x:Name="theta_ghost_t" Text="Theta Ghost : " />
+                    <TextBlock x:Name="angle_waypoint" Text="Angle cible: " />
+                    <TextBlock x:Name="Ghost_x" Text="Ghost X : " />
+                    <TextBlock x:Name="Ghost_y" Text="Ghost Y : " />
+                    <TextBlock x:Name="Dist_res" Text="Distance à parcourir : " />
+                    <TextBlock x:Name="Vit_lin_ghost_t" Text="Vit linéaire Ghost : " />
+                    <TextBlock x:Name="Vit_ang_ghost_t" Text="Vit angulaire Ghost : " />
+                    <TextBlock x:Name="acc_theta_ghost_t" Text="Acc Ghost : " />
+                    <TextBlock x:Name="vit_theta_max_ghost_t" Text="Vit theta max Ghost: " />
+                </StackPanel>
+            </GroupBox>
+        </StackPanel>
+        <StackPanel Orientation="Vertical" Grid.Row="2" Grid.ColumnSpan="3" HorizontalAlignment="Right">
+            <GroupBox Header="Temps courant" >
+                <StackPanel >
+                    <TextBlock x:Name="temps" Text=" s" />
+                </StackPanel>
+            </GroupBox>
+        </StackPanel>
+        <StackPanel Orientation="Horizontal" Grid.Column="1" Grid.Row="2" HorizontalAlignment="Center">
+            <GroupBox Header="Entrer les nouvelles valeurs pour PidX ou PidTheta">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+                    <StackPanel Orientation="Vertical" Grid.Column="0">
+                        <GroupBox Header="Kp">
+                            <TextBox x:Name="TextBoxKp" Text="">
+                            </TextBox>
+                        </GroupBox>
+                        <GroupBox Header="Ki">
+                            <TextBox x:Name="TextBoxKi" Text="">
+                            </TextBox>
+                        </GroupBox>
+                        <GroupBox Header="Kd">
+                            <TextBox x:Name="TextBoxKd" Text="">
+                            </TextBox>
+                        </GroupBox>
+                    </StackPanel>
+                    <StackPanel Orientation="Vertical" Grid.Column="1">
+                        <GroupBox Header="Proportionnelle Max">
+                            <TextBox x:Name="P_Max" Text="">
+                            </TextBox>
+                        </GroupBox>
+                        <GroupBox Header="Integrale Max">
+                            <TextBox x:Name="I_Max" Text="">
+                            </TextBox>
+                        </GroupBox>
+                        <GroupBox Header="Dérivée Max">
+                            <TextBox x:Name="D_Max" Text="">
+                            </TextBox>
+                        </GroupBox>
+                    </StackPanel>
+                </Grid>
+            </GroupBox>
+        </StackPanel>
+
+
+
+
+    </Grid>
+</Window>
